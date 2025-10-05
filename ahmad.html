@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة كتلة الجسم</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            text-align: center; /* محاذاة جميع النصوص إلى المنتصف */
+            background-color: #f0f0f0; /* إضافة لون فاتح للخلفية */
+        }
+
+        /* تنسيق الهيدر */
+        header {
+            width: 100%;
+            height: 250px;  /* تحديد ارتفاع الهيدر بشكل مناسب */
+            background-image: url('https://l.top4top.io/m_35647tno11.bmp');  /* الرابط الجديد للصورة */
+            background-size: cover;  /* تغطية الصورة بالكامل */
+            background-position: center;  /* محاذاة الصورة في المنتصف */
+            background-repeat: no-repeat;  /* منع تكرار الصورة */
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background-color: #ffffff;  /* خلفية بيضاء داخل المربع */
+        }
+
+        input[type="text"], input[type="number"], select, button {
+            padding: 10px;
+            margin: 10px;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .message {
+            font-size: 16px;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: right;  /* محاذاة النص إلى اليمين */
+        }
+
+        .normal {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .overweight {
+            background-color: #fd7e14;
+            color: white;
+        }
+
+        .obese {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .underweight {
+            background-color: #ffc107;
+            color: white;
+        }
+
+        /* تنسيق الجدول */
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        td.right {
+            text-align: right; /* محاذاة القيمة إلى اليمين */
+        }
+
+        /* تنسيق قسم "من نحن" */
+        .about-us {
+            margin-top: 50px;
+            padding: 20px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .about-us h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .about-us p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* تنسيق الصورة */
+        .bmi-image {
+            margin-top: 30px;
+            width: 70%;  /* تحديد العرض المناسب */
+            max-width: 500px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header></header>  <!-- الهيدر مع الصورة خلفية -->
+
+    <div class="container">
+        <h2>حاسبة كتلة الجسم (BMI)</h2>
+
+        <!-- حقل الاسم -->
+        <label for="name">الاسم:</label>
+        <input type="text" id="name" placeholder="أدخل اسمك" required>
+        
+        <!-- حقل العمر -->
+        <label for="age">العمر:</label>
+        <input type="number" id="age" placeholder="أدخل عمرك" required>
+        
+        <!-- اختيار الجنس -->
+        <label for="gender">الجنس:</label>
+        <select id="gender" required>
+            <option value="">اختر جنسك</option>
+            <option value="male">ذكر</option>
+            <option value="female">أنثى</option>
+        </select>
+
+        <label for="weight">الوزن (بالكيلو جرام):</label>
+        <input type="number" id="weight" placeholder="أدخل وزنك" required>
+        
+        <!-- تغيير وحدة الطول إلى سم -->
+        <label for="height">الطول (بالسنتيمتر):</label>
+        <input type="number" id="height" placeholder="أدخل طولك بالسنتيمتر" required>
+        
+        <button onclick="calculateBMI()">احسب</button>
+
+        <div class="result" id="result"></div>
+        <div class="message" id="message"></div>
+    </div>
+
+    <!-- عرض الصورة بعد النتيجة -->
+    <div id="bmi-image-container"></div>
+
+    <div class="about-us">
+        <h3>من نحن</h3>
+        <p>الموجه الصحي بمدرسة فلسطين الثانوية بالجموم.</p>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            let name = document.getElementById('name').value;
+            let weight = parseFloat(document.getElementById('weight').value);
+            let heightCm = parseFloat(document.getElementById('height').value);
+
+            // التحقق من إدخال جميع الحقول
+            if (!name || isNaN(weight) || isNaN(heightCm) || weight <= 0 || heightCm <= 0) {
+                alert("الرجاء إدخال جميع البيانات بشكل صحيح");
+                return;
+            }
+
+            // تحويل الطول من سنتيمتر إلى متر
+            let height = heightCm / 100;
+
+            // حساب كتلة الجسم (BMI)
+            let bmi = weight / (height * height);
+
+            // حساب الوزن المثالي
+            let idealWeightMin = 18.5 * (height * height);
+            let idealWeightMax = 24.9 * (height * height);
+
+            // إعداد النصوص
+            let resultText = `
+                <table>
+                    <tr>
+                        <th>القياس</th>
+                        <th>القيمة</th>
+                    </tr>
+                    <tr>
+                        <td>وزنك الحالي</td>
+                        <td class="right">${weight} كيلو جرام</td>
+                    </tr>
+                    <tr>
+                        <td>يفضل أن يكون وزنك بين</td>
+                        <td class="right">${idealWeightMin.toFixed(2)} - ${idealWeightMax.toFixed(2)} كيلو جرام</td>
+                    </tr>
+                    <tr>
+                        <td>مؤشر كتلة الجسم الحالي</td>
+                        <td class="right">${bmi.toFixed(2)}</td>
+                    </tr>
+                    <tr>
+                        <td>معدل مؤشر كتلة الجسم الصحي</td>
+                        <td class="right">18.5 - 24.9</td>
+                    </tr>
+                </table>
+            `;
+
+            let messageText = "";
+            let messageClass = "";
+
+            if (bmi >= 18.5 && bmi <= 24.9) {
+                messageText = `
+                    الوضع الصحي: الوزن الطبيعي<br><br>
+                    وزنك طبيعي، تحتاج للمحافظة عليه في المعدل الطبيعي لاتباع النصائح التالية:<br><br>
+                    - اذا كنت تريد المحافظة على وزنك فعليك أن تتبع نظام صحي طويل الأمد يمزج بين الاختيارات الذكية للطعام والتحرك أكثر.<br>
+                    - عدم إلغاء أي وجبة من الوجبات الرئيسية وتناول الوجبات في مواعيد ثابتة ومنتظمة.<br>
+                    - تناول أغذية مختلفة ومتنوعة وبالكميات الصحيحة الموصى بها كما في الهرم الغذائي.<br>
+                    - التقليل من تناول الأطعمة السكرية والمقلية والمشروبات الغازية.<br>
+                    - التقليل من إضافة الملح للطعام والأغذية المعلبة.<br>
+                    - التقليل من تناول الوجبات المحضرة خارج المنزل.<br>
+                    - يفضل شرب الحليب ومنتجاته قليلة الدسم.<br>
+                    - يفضل الإكثار من تناول السمك والدجاج أما اللحوم الحمراء فيكون بشكل معتدل.<br>
+                    - الإكثار من تناول الفواكه والخضراوات والبقوليات الغنية بالألياف.<br>
+                    - مزاولة الرياضة بشكل منتظم.
+                `;
+                messageClass = "normal";
+            } else if (bmi > 24.9 && bmi <= 29.9) {
+                messageText = `
+                    الوضع الصحي: زيادة وزن<br><br>
+                    النصائح التالية تساعدك في تقليل الوزن وتحسين صحتك:<br><br>
+                    - حاول ممارسة الرياضة بانتظام واتباع نظام غذائي صحي.<br>
+                    - قلل من تناول الأطعمة السكرية والمشروبات الغازية.<br>
+                    - قلل من الدهون المشبعة في نظامك الغذائي.<br>
+                    - تناول كميات معتدلة من الطعام وركز على التوازن بين العناصر الغذائية.<br>
+                    - استشر أخصائي تغذية لوضع خطة غذائية مخصصة لك.<br>
+                    - احرص على تناول وجبات صغيرة ومتعددة بدلاً من وجبات كبيرة.
+                `;
+                messageClass = "overweight";
+            } else if (bmi >= 30) {
+                messageText = `
+                    الوضع الصحي: سمنة<br><br>
+                    كن مستعداً للقيام بتعديلات في أسلوب حياتك وتحرك باتجاه وزن صحي وذلك عن طريق اتباع النصائح الأساسية التالية:<br><br>
+                    - ابدأ بوضع خطة منطقية لتستمر معك مدى الحياة، ركز على الصورة الأكبر وهي الصحة الجيدة مبدئياً، ولا تفكر في الخطط القصيرة المدى لنقصان الوزن.<br>
+                    - ضع أهداف صحية وواقعية، ففرصة نجاح النظام الغذائي تكون أكبر عند وضع أهداف واقعية، ابدأ بهدف أو هدفين، مع بعض التغييرات البسيطة، و متابعة التغييرات في الوزن عن طريق عمل سجل غذائي ورياضي خاص بك.<br>
+                    - اتبع نظام غذائي خاص بك، قم بزيارة موقع www.choosemyplate.gov لتخطيط نظامك الغذائي والتعرف على كميات الطعام التي تحتاجها، واذا كانت لديك احتياجات غذائية خاصة عليك استشارة أخصائي التغذية.<br>
+                    - تناول على الأقل 3 وجبات في اليوم، وخطط لوجبات اليوم مبكراً.<br>
+                    - نسق طبقك بأطعمة متنوعة: نصف طبقك يجب أن تملأه بالخضراوات والفواكه وربع باللحوم القليلة الدهن (الدواجن والأسماك) والربع المتبقي من الحبوب والنشويات.<br>
+                    - تناول الأطعمة قليلة السعرات مثل الفواكه والخضراوات والسلطات.<br>
+                    - لا تأكل أثناء الانشغال، ركز على طعامك.<br>
+                    - احصل على الألياف من مصادر متنوعة من الفواكه والخضراوات والحبوب الكاملة.<br>
+                    - وازن بين ما تتناوله وبين ما تقوم به من نشاط رياضي.
+                `;
+                messageClass = "obese";
+            } else if (bmi < 18.5) {
+                messageText = `
+                    الوضع الصحي: نحافة شديدة<br><br>
+                    النصائح التالية تساعدك على اكتساب الوزن بطريقة صحية عن طريق اكتساب العضلات والعظام بدون زيادة كتلة الدهون:<br><br>
+                    - كن واقعياً بخصوص نوع جسمك إذا كنت ابن لأبويين نحيفين فالوراثة تلعب دور مهم في طبيعة جسمك، والرياضة والنظام الغذائي يلعبان دور بسيط في هذا الشأن والمهم هو أن تكون بصحة جيدة.<br>
+                    - كن على وعي تام بخصوص الخداع التجاري لبعض المكملات الغذائية لا يوجد هناك شيء (معجزة) لزيادة الوزن، توفير غذاء صحي متكامل أوفر من شراء هذا النوع من المكملات.<br>
+                    - ركز على الجودة أولاً ثم الكمية السر في زيادة الوزن هو أن تجعل جميع الأطعمة التي تتناولها عالية في القيمة الغذائية.<br>
+                    - إذا كنت تعاني من ضعف الشهية عليك بتناول 5-6 وجبات في اليوم، وشرب السوائل قبل وبعد الطعام لكي لا تمتليء المعدة بالسوائل.<br>
+                    - مزاولة الرياضة بصورة منتظمة حيث تقوي العضلات وتفتح الشهية وتقلل من تأثير الضغوط النفسية على الجسم.
+                `;
+                messageClass = "underweight";
+            }
+
+            // عرض النتيجة
+            document.getElementById('result').innerHTML = resultText;
+            document.getElementById('message').innerHTML = messageText;
+            document.getElementById('message').className = messageClass;
+
+            // عرض صورة توضيحية لتصنيف BMI بعد النتيجة
+            const imageElement = document.createElement('img');
+            imageElement.src = "https://www.moh.gov.bh/Content/images/HealthInfo/Nutrition/ar/BMI_Obese.png";
+            imageElement.className = "bmi-image";
+            document.getElementById('bmi-image-container').appendChild(imageElement);
+        }
+    </script>
+</body>
+</html>
